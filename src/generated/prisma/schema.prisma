@@ -1,0 +1,50 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
+  output        = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleType {
+  ADMIN
+  SELLER
+  BUYER
+}
+
+model User {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  surname      String
+  email        String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  transactions Transaction[]
+}
+
+model Ticket {
+  id           String        @id @default(auto()) @map("_id") @db.ObjectId
+  nom          String
+  lieu         String
+  date         DateTime
+  prixUnitaire Int
+  quantite     Int
+  image        String
+  categorie    String
+  transactions Transaction[]
+}
+
+model Transaction {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  transactionId Int      @unique
+  status        String
+  ticketId      String   @db.ObjectId
+  tickets       Ticket   @relation(fields: [ticketId], references: [id])
+  userId        String   @db.ObjectId
+  user          User     @relation(fields: [userId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
